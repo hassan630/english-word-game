@@ -1,15 +1,238 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Word Game</title><style>body{font:18px system-ui;background:#f1f5f9;color:#17233b;margin:0;padding:24px}main{max-width:520px;margin:32px auto;background:white;padding:28px;border-radius:20px;box-shadow:0 6px 30px #17233b15}input,button{box-sizing:border-box;width:100%;padding:14px;font:inherit;border-radius:10px;margin:10px 0}input{border:1px solid #94a3b8}button:disabled{opacity:.55;cursor:wait}button{background:#1764c0;color:white;border:0;cursor:pointer}h2{letter-spacing:5px;text-align:center}small{color:#475569}progress{width:100%}</style></head><body><main><h1>Word Game</h1><section id="start"><p>Unscramble 10 English words.</p><form id="startForm"><label for="student">Student Name</label><input id="student" required maxlength="100" autocomplete="off"><button>START</button></form></section><section id="game" hidden><p id="who"></p><p id="count"></p><progress id="progress" max="10" value="0"></progress><h2 id="mixed"></h2><p id="scores"></p><form id="answerForm"><label for="answer">Your Answer</label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>CHECK</button></form></section><section id="end" hidden><h3>Test completed!</h3><p id="result"></p><p id="saveStatus" role="status" aria-live="polite"></p><button id="again">Play again</button></section></main><script>
-const words=['APPLE','HOUSE','SCHOOL','WATER','FRIEND','GARDEN','ORANGE','PENCIL','WINDOW','FLOWER'];const $=id=>document.getElementById(id);function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}const endpoint='https://script.google.com/macros/s/AKfycbxJSM1PifMVl5Xl0yv8mQO-HjFW7C34wf9oqED8LQvNTYnVttx_QjHQ7Cmg5jVVJBhGaA/exec';
-async function sendResult(){
-  $('again').disabled=true;
-  $('saveStatus').textContent='Sending result...';
-  try {
-    await fetch(endpoint,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({name,correct})});
-    $('saveStatus').textContent='Result sent. Your teacher can check whether it was recorded.';
-  } catch(e){
-    $('saveStatus').textContent='Could not confirm delivery. Please show your score to your teacher.';
-  } finally { $('again').disabled=false; }
-}
-let list=[],name='',n=0,correct=0;function show(id){for(const x of ['start','game','end'])$(x).hidden=x!==id}function question(){let letters;do{letters=shuffle([...list[n]])}while(letters.join('')===list[n]);$('who').textContent='Student: '+name;$('count').textContent='Word '+(n+1)+' of 10';$('progress').value=n;$('mixed').textContent=letters.join(' ');$('scores').textContent='Correct: '+correct+' | Wrong: '+(n-correct);$('answer').value='';$('answer').focus()}
-$('startForm').onsubmit=e=>{e.preventDefault();name=$('student').value.trim();if(!name)return;list=shuffle([...words]);n=0;correct=0;show('game');question()};$('answerForm').onsubmit=e=>{e.preventDefault();const a=$('answer').value.trim().toUpperCase();if(!a)return;if(a===list[n])correct++;n++;if(n===list.length){$('result').textContent=name+' — Correct: '+correct+' | Wrong: '+(10-correct)+' | Score: '+correct+'/10';show('end');sendResult()}else question()};$('again').onclick=()=>{show('start');$('student').value='';$('student').focus()};</script></body></html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>بازی کلمات انگلیسی</title>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      font:18px Tahoma, Arial, sans-serif;
+      background:linear-gradient(135deg,#eef4ff,#f7faff);
+      color:#17233b;
+      margin:0;
+      padding:24px;
+    }
+    main{
+      max-width:620px;
+      margin:28px auto;
+      background:#fff;
+      padding:30px 28px;
+      border-radius:24px;
+      box-shadow:0 10px 35px rgba(23,35,59,.12);
+      border:1px solid #e5ecf6;
+    }
+    .top-badge{
+      display:inline-block;
+      background:#e8f0ff;
+      color:#1b4ea3;
+      padding:8px 14px;
+      border-radius:999px;
+      font-size:14px;
+      margin-bottom:14px;
+      font-weight:700;
+    }
+    h1{
+      margin:0 0 10px;
+      color:#123a7c;
+      font-size:38px;
+      text-align:center;
+    }
+    .subtitle{
+      text-align:center;
+      color:#334155;
+      margin:0 0 10px;
+      font-size:20px;
+      font-weight:700;
+    }
+    .meta{
+      background:#f8fbff;
+      border:1px solid #d7e5ff;
+      border-radius:16px;
+      padding:14px 16px;
+      margin:18px 0 24px;
+      line-height:1.9;
+      color:#1e3a5f;
+    }
+    .meta strong{color:#0f2d57}
+    .hint{
+      color:#475569;
+      margin:0 0 18px;
+      text-align:center;
+    }
+    label{
+      display:block;
+      margin:10px 0 8px;
+      font-weight:700;
+      color:#22314d;
+    }
+    input,button{
+      width:100%;
+      padding:14px 16px;
+      font:inherit;
+      border-radius:12px;
+      margin:8px 0 12px;
+    }
+    input{
+      border:1px solid #a9b8cb;
+      background:white;
+    }
+    button{
+      background:#1764c0;
+      color:white;
+      border:0;
+      cursor:pointer;
+      font-weight:700;
+    }
+    button:hover{background:#1456a3}
+    button:disabled{opacity:.6;cursor:wait}
+    .status-card{
+      background:#f8fbff;
+      border:1px solid #dde7f5;
+      border-radius:14px;
+      padding:12px 14px;
+      margin:14px 0;
+      color:#334155;
+      line-height:1.8;
+    }
+    progress{width:100%;height:18px;margin:8px 0 14px}
+    .mixed-word{
+      letter-spacing:8px;
+      text-align:center;
+      direction:ltr;
+      font-size:34px;
+      margin:18px 0;
+      color:#123a7c;
+      background:#f5f9ff;
+      border-radius:16px;
+      padding:18px 10px;
+      border:1px dashed #bdd0ee;
+      font-weight:700;
+    }
+    .result-box{
+      background:#f8fbff;
+      border:1px solid #cfe0fb;
+      border-radius:16px;
+      padding:16px;
+      margin:14px 0;
+      line-height:1.9;
+    }
+    .ltr-center{direction:ltr;text-align:center}
+    .small{font-size:14px;color:#64748b}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top-badge">آزمون آنلاین کلمات انگلیسی</div>
+    <h1>بازی کلمات</h1>
+    <p class="subtitle">حروف نامرتب را به کلمه صحیح تبدیل کنید</p>
+
+    <div class="meta">
+      <div><strong>مؤسسه:</strong> مؤسسه علمی فناوران علم و دانش</div>
+      <div><strong>معلم:</strong> خانم صاحبقران</div>
+    </div>
+
+    <section id="start">
+      <p class="hint">در این آزمون، باید ۱۰ کلمه انگلیسی را از روی حروف نامرتب، درست کنید.</p>
+      <form id="startForm">
+        <label for="student">نام دانش‌آموز</label>
+        <input id="student" required maxlength="100" autocomplete="off" placeholder="نام خود را وارد کنید">
+        <button>شروع بازی</button>
+      </form>
+    </section>
+
+    <section id="game" hidden>
+      <div class="status-card">
+        <div id="who"></div>
+        <div id="count"></div>
+      </div>
+      <progress id="progress" max="10" value="0"></progress>
+      <div class="mixed-word" id="mixed"></div>
+      <div class="status-card" id="scores"></div>
+      <form id="answerForm">
+        <label for="answer">پاسخ شما</label>
+        <input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="کلمه صحیح را وارد کنید">
+        <button>ثبت پاسخ</button>
+      </form>
+    </section>
+
+    <section id="end" hidden>
+      <h3>آزمون به پایان رسید ✅</h3>
+      <div class="result-box" id="result"></div>
+      <p id="saveStatus" role="status" aria-live="polite"></p>
+      <button id="again">شروع دوباره</button>
+      <p class="small">پس از پایان آزمون، نتیجه برای معلم ثبت می‌شود.</p>
+    </section>
+  </main>
+
+  <script>
+    const words=['APPLE','HOUSE','SCHOOL','WATER','FRIEND','GARDEN','ORANGE','PENCIL','WINDOW','FLOWER'];
+    const $=id=>document.getElementById(id);
+    function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+    const endpoint='https://script.google.com/macros/s/AKfycbxJSM1PifMVl5Xl0yv8mQO-HjFW7C34wf9oqED8LQvNTYnVttx_QjHQ7Cmg5jVVJBhGaA/exec';
+
+    async function sendResult(){
+      $('again').disabled=true;
+      $('saveStatus').textContent='در حال ارسال نتیجه...';
+      try {
+        await fetch(endpoint,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({name,correct})});
+        $('saveStatus').textContent='نتیجه ارسال شد. معلم می‌تواند آن را در جدول نتایج مشاهده کند.';
+      } catch(e){
+        $('saveStatus').textContent='ارسال نتیجه تأیید نشد. لطفاً نتیجه را به معلم اطلاع دهید.';
+      } finally {
+        $('again').disabled=false;
+      }
+    }
+
+    let list=[],name='',n=0,correct=0;
+    function show(id){for(const x of ['start','game','end'])$(x).hidden=x!==id}
+    function question(){
+      let letters;
+      do{letters=shuffle([...list[n]])}while(letters.join('')===list[n]);
+      $('who').textContent='دانش‌آموز: ' + name;
+      $('count').textContent='کلمه ' + (n+1) + ' از 10';
+      $('progress').value=n;
+      $('mixed').textContent=letters.join(' ');
+      $('scores').textContent='پاسخ‌های درست: ' + correct + ' | پاسخ‌های غلط: ' + (n-correct);
+      $('answer').value='';
+      $('answer').focus();
+    }
+
+    $('startForm').onsubmit=e=>{
+      e.preventDefault();
+      name=$('student').value.trim();
+      if(!name) return;
+      list=shuffle([...words]);
+      n=0;
+      correct=0;
+      show('game');
+      question();
+    };
+
+    $('answerForm').onsubmit=e=>{
+      e.preventDefault();
+      const a=$('answer').value.trim().toUpperCase();
+      if(!a) return;
+      if(a===list[n]) correct++;
+      n++;
+      if(n===list.length){
+        $('result').innerHTML=
+          'نام دانش‌آموز: <strong>' + name + '</strong><br>' +
+          'تعداد پاسخ درست: <strong>' + correct + '</strong><br>' +
+          'تعداد پاسخ غلط: <strong>' + (10-correct) + '</strong><br>' +
+          'نمره: <strong>' + (correct*10) + '%</strong>';
+        show('end');
+        sendResult();
+      } else {
+        question();
+      }
+    };
+
+    $('again').onclick=()=>{
+      show('start');
+      $('student').value='';
+      $('student').focus();
+    };
+  </script>
+</body>
+</html>
